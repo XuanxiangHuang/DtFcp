@@ -275,6 +275,9 @@ def compute_cpU_enc_dsets(
         return Fraction(0, 1)
 
     enc = _build_dsets_encoding(clf, x_arr, target_feature, cardinality=None)
+    # Equal minimized families mean fixing/freeing i gives the same WAXps.
+    if enc.dsets_fix == enc.dsets_free:
+        return Fraction(0, 1)
     V_i_len = len(enc.V_i)
 
     start_time = time.perf_counter()
@@ -347,6 +350,9 @@ def compute_cpS_enc_dsets(
         return Fraction(0, 1)
 
     base_enc = _build_dsets_encoding(clf, x_arr, target_feature, cardinality=None)
+    # Skip every cardinality and counting call when i is never critical.
+    if base_enc.dsets_fix == base_enc.dsets_free:
+        return Fraction(0, 1)
     V_i_len = len(base_enc.V_i)
     q_i = n_tested_features - 1 - V_i_len
 
