@@ -347,6 +347,20 @@ def compute_cpS_enc_tree(
 
     start_time = time.perf_counter()
 
+    # If no critical subset exists, return a score of 0.
+    base_enc = _build_tree_encoding(clf, x_arr, target_feature)
+    is_unsat = _is_unsat(base_enc.crit_cnf)
+    if timeout is not None:
+        elapsed = time.perf_counter() - start_time
+        if elapsed >= timeout:
+            raise TimeoutError(
+                f"cpS timeout budget exhausted after base SAT precheck "
+                f"(budget={timeout} seconds)."
+            )
+    if is_unsat:
+        return Fraction(0, 1)
+    del base_enc
+
     for k in range(1, n_tested_features + 1):
         remaining = None
         if timeout is not None:
